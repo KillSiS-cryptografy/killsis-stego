@@ -1,0 +1,30 @@
+{
+  "batch": {
+    "extensions": [
+      ".png",
+      ".bmp"
+    ],
+    "stop_on_error": false
+  },
+  "crypto": {
+    "argon2_memory_kib": 65536,
+    "argon2_parallelism": 4,
+    "argon2_time": 3,
+    "kdf": "argon2id",
+    "salt_len": 16,
+    "scrypt_n": 32768,
+    "scrypt_p": 1,
+    "scrypt_r": 8
+  },
+  "detect": {
+    "chi2_log_weight": 28.0,
+    "likely_score": 70,
+    "suspicious_score": 40
+  },
+  "embed": {
+    "bits_per_channel": 1,
+    "output_format": "png",
+    "overwrite": false,
+    "report_psnr": true
+  }
+}
