@@ -1,0 +1,50 @@
+name: build
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  windows-exe:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: install deps
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt pyinstaller
+      - name: run tests
+        run: python tests/test_stego.py
+      - name: build exe
+        run: python -m PyInstaller --noconfirm killsis-stego.spec
+      - name: smoke test exe
+        shell: pwsh
+        run: |
+          Copy-Item config.example.json dist/config.json
+          ./dist/killsis-stego.exe --help
+          python -c "from PIL import Image; Image.new('RGB',(400,400),(90,120,160)).save('smoke.png')"
+          ./dist/killsis-stego.exe capacity smoke.png
+          Set-Content -Path note.txt -Value "meet at the old bridge" -NoNewline
+          ./dist/killsis-stego.exe embed smoke.png note.txt -o hidden.png --password smoke-test
+          ./dist/killsis-stego.exe extract hidden.png -o out --password smoke-test
+          Get-Content out/note.txt
+      - name: upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: killsis-stego-windows
+          path: |
+            dist/killsis-stego.exe
+            dist/config.json
+      - name: attach to release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/killsis-stego.exe
+            dist/config.json
